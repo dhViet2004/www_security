@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #ffffff;
+        }
+        .details-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            background-color: #f8f9fa;
+        }
+        .detail-row {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #333333;
+            display: inline-block;
+            width: 150px;
+        }
+        .detail-value {
+            color: #555555;
+        }
+        h1 { color: #333333; }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: 1px solid #333;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            color: #333;
+        }
+        .btn:hover {
+            background-color: #e0e0e0;
+        }
+        .btn-primary {
+            background-color: #e3f2fd;
+            border-color: #1976d2;
+            color: #1976d2;
+        }
+        .actions {
+            margin-top: 20px;
+        }
+        .order-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .order-list li {
+            padding: 5px 0;
+        }
+        a { color: #333333; }
+    </style>
+</head>
+<body>
+<div class="details-container">
+    <h1>Customer Details</h1>
+
+    <div class="detail-row">
+        <span class="detail-label">ID:</span>
+        <span class="detail-value" th:text="${customer.id}"></span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Name:</span>
+        <span class="detail-value" th:text="${customer.name}"></span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Customer Since:</span>
+        <span class="detail-value" th:text="${#temporals.format(customer.customerSince.toInstant(), 'yyyy-MM-dd')}"></span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Orders:</span>
+        <div class="detail-value">
+            <div th:if="${#lists.isEmpty(customer.orders)}">
+                <em>No orders</em>
+            </div>
+            <ul class="order-list" th:if="${!#lists.isEmpty(customer.orders)}">
+                <li th:each="o : ${customer.orders}">
+                    <a th:href="@{'/order/' + ${o.id}}"
+                       th:text="'Order #' + ${o.id} + ' - ' + ${#temporals.format(o.date.toInstant(), 'yyyy-MM-dd')}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a th:href="@{/customer/edit/{id}(id=${customer.id})}" class="btn btn-primary">Edit</a>
+        <a th:href="@{/customer/list}" class="btn">Back to List</a>
+    </div>
+</div>
+</body>
+</html>

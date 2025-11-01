@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Navigation</title>
+</head>
+<body>
+<!-- Navigation Fragment -->
+<div th:fragment="navbar">
+    <style>
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+        }
+        .navbar-brand img {
+            width: 40px;
+            height: 40px;
+        }
+        .navbar-brand span {
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .navbar-menu {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+        .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        .nav-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(255,255,255,0.2);
+            margin: 0 8px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ecf0f1;
+            font-size: 14px;
+        }
+        .user-info .username {
+            font-weight: bold;
+            color: #3498db;
+            background: rgba(255,255,255,0.9);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        .logout-form {
+            display: inline;
+        }
+        .btn-logout {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(231,76,60,0.3);
+        }
+        .admin-badge {
+            background: #27ae60;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .customer-badge {
+            background: #3498db;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-direction: column;
+                padding: 10px;
+            }
+            .navbar-brand {
+                padding: 10px 0;
+            }
+            .navbar-menu {
+                width: 100%;
+                justify-content: center;
+                padding: 10px 0;
+            }
+            .nav-link {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <img th:src="@{/images/shopping.png}" alt="Logo"/>
+                <span>Shopping System</span>
+            </div>
+            
+            <div class="navbar-menu">
+                <!-- Home Link -->
+                <a th:href="@{/}" class="nav-link">🏠 Home</a>
+                
+                <!-- Product Links -->
+                <a th:href="@{/product}" class="nav-link">🛍️ Products</a>
+                
+                <!-- Admin CRUD Links -->
+                <div sec:authorize="hasRole('ADMIN')" style="display: flex; gap: 8px; align-items: center;">
+                    <div class="nav-divider"></div>
+                    <a th:href="@{/product/add}" class="nav-link">➕ Add Product</a>
+                    <a th:href="@{/customer}" class="nav-link">👥 Customers</a>
+                    <a th:href="@{/order}" class="nav-link">📦 Orders</a>
+                </div>
+                
+                <!-- Customer & Admin Links -->
+                <div sec:authorize="hasAnyRole('CUSTOMER', 'ADMIN')" style="display: flex; gap: 8px; align-items: center;">
+                    <div class="nav-divider"></div>
+                    <a th:href="@{/cart}" class="nav-link">🛒 Cart</a>
+                    <a th:href="@{/order}" class="nav-link">📋 My Orders</a>
+                </div>
+                
+                <!-- User Info & Logout -->
+                <div sec:authorize="isAuthenticated()" class="user-info">
+                    <div class="nav-divider"></div>
+                    <span class="username" sec:authentication="name">User</span>
+                    <span sec:authorize="hasRole('ADMIN')" class="admin-badge">ADMIN</span>
+                    <span sec:authorize="hasRole('CUSTOMER')" class="customer-badge">CUSTOMER</span>
+                    <form th:action="@{/logout}" method="post" class="logout-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn-logout">🚪 Logout</button>
+                    </form>
+                </div>
+                
+                <!-- Login Link for Guests -->
+                <div sec:authorize="!isAuthenticated()">
+                    <div class="nav-divider"></div>
+                    <a th:href="@{/login}" class="nav-link" style="background: #27ae60;">🔐 Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết sản phẩm</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 520px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.12);
+            padding: 36px 40px 30px 40px;
+        }
+        h1 {
+            color: #333333;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .product-main {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+        .product-image {
+            width: 140px;
+            min-width: 140px;
+            height: 140px;
+            background: #f4f4f4;
+            border-radius: 8px;
+            border: 1px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .product-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .product-fields {
+            flex: 1;
+        }
+        .product-fields p {
+            font-size: 16px;
+            color: #222;
+            margin: 10px 0 8px 0;
+            border-bottom: 1px dashed #e0e0e0;
+            padding-bottom: 4px;
+        }
+        .product-fields .label {
+            color: #333333;
+            font-weight: bold;
+            width: 90px;
+            display: inline-block;
+        }
+        .status {
+            display: inline-block;
+            font-size: 14px;
+            color: #fff;
+            background: #24ad6b;
+            border-radius: 6px;
+            padding: 2px 13px;
+            margin-left: 7px;
+        }
+        .status.out {
+            background: #e74c3c;
+        }
+        .comments {
+            margin-top: 18px;
+            padding-left: 0;
+        }
+        .comments h3 {
+            color: #333333;
+            margin-bottom: 13px;
+        }
+        .comment {
+            background: #f8f9fa;
+            border-left: 4px solid #333333;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            font-style: italic;
+            border-radius: 6px 14px 14px 6px;
+            color: #333333;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .no-comments {
+            color: #aaa;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: #333333;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .guest-notice {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .login-link {
+            color: #0066cc;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .login-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Product Detail</h1>
+
+    <!-- Guest notice -->
+    <div class="guest-notice" sec:authorize="isAnonymous()">
+        <strong>👋 Welcome!</strong> Please <a th:href="@{/login}" class="login-link">login</a> to add products to cart.
+    </div>
+
+    <div class="product-main">
+        <div class="product-image">
+            <img th:if="${product.image != null}" th:src="@{/uploads/{img}(img=${product.image})}" alt="Product image"/>
+            <span th:if="${product.image == null}" style="color:#bbb;">No Image</span>
+        </div>
+        <div class="product-fields">
+            <p><span class="label">Name:</span> <span th:text="${product.name}">Product Name</span></p>
+            <p><span class="label">Price:</span> <span th:text="${product.price}">0</span> USD</p>
+            <p><span class="label">Category:</span> <span th:text="${product.category?.name}">Category Name</span></p>
+            <p>
+                <span class="label">Status:</span>
+                <span th:if="${product.inStock}" class="status">In Stock</span>
+                <span th:unless="${product.inStock}" class="status out">Out of Stock</span>
+            </p>
+
+            <!-- Authenticated users -->
+            <div sec:authorize="hasAnyRole('CUSTOMER','ADMIN')" style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <label>Qty:
+                    <input type="number" id="qty" value="1" min="1" style="width:70px; margin-left:6px;" />
+                </label>
+                <a th:href="@{'/cart/add/' + ${product.id}} + '?qty=' + ${1}" onclick="this.href=this.href.replace('qty=1','qty='+document.getElementById('qty').value)" style="background:#2a7; color:#fff; padding:6px 12px; border-radius:6px; text-decoration:none;">Add to Cart</a>
+                <a th:href="@{'/cart/buy/' + ${product.id}} + '?qty=' + ${1}" onclick="this.href=this.href.replace('qty=1','qty='+document.getElementById('qty').value)" style="background:#24ad6b; color:#fff; padding:6px 12px; border-radius:6px; text-decoration:none;">Buy Now</a>
+                <a th:href="@{/cart}" style="margin-left:auto; background:#3498db; color:#fff; padding:6px 12px; border-radius:6px; text-decoration:none;">View Cart</a>
+            </div>
+
+            <!-- Guest users - redirect to login -->
+            <div sec:authorize="isAnonymous()" style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+                <a th:href="@{/login}" style="background:#2a7; color:#fff; padding:8px 16px; border-radius:6px; text-decoration:none;">🔒 Login to Add to Cart</a>
+                <a th:href="@{/login}" style="background:#24ad6b; color:#fff; padding:8px 16px; border-radius:6px; text-decoration:none;">🔒 Login to Buy Now</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="comments">
+        <h3>Comments:</h3>
+        <div th:if="${#lists.isEmpty(product.comments)}">
+            <p class="no-comments"><em>No comments yet</em></p>
+        </div>
+        <div th:each="c : ${product.comments}" class="comment">
+            <span th:text="${c.text}">Comment Content</span>
+        </div>
+    </div>
+
+    <a th:href="@{/product}" class="back-link">&larr; Back to Product List</a>
+</div>
+</body>
+</html>

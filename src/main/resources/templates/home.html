@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home Page</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header img {
+            width: 100px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            color: #333333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #555;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .user-info strong {
+            color: #333;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .grid-item {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .grid-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .grid-item span {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .grid-item a {
+            display: block;
+            color: #333333;
+            font-weight: bold;
+            text-decoration: none;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .logout-btn {
+                position: static;
+                display: block;
+                margin: 0 auto 20px;
+                width: fit-content;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Logout Button -->
+    <form th:action="@{/logout}" method="post" style="display: inline;">
+        <button type="submit" class="logout-btn">🚪 Logout</button>
+    </form>
+
+    <div class="header">
+        <img src="../../images/shopping.png" th:src="@{/images/shopping.png}" alt="Logo"/>
+        <h1 th:text="${message}">Welcome to Our Shop</h1>
+        <p th:text="${date}">2025-10-13</p>
+    </div>
+
+    <!-- User Information (Optional) -->
+    <div class="user-info" th:if="${#authentication.name}">
+        Welcome, <strong th:text="${#authentication.name}">User</strong>!
+        <span th:if="${#authentication.authorities}">
+            Role: <strong th:text="${#authentication.authorities[0].authority}">ROLE</strong>
+        </span>
+    </div>
+
+    <div class="grid">
+        <div class="grid-item">
+            <span>🛒</span>
+            <a th:href="@{/product}">View Products</a>
+        </div>
+        <div class="grid-item">
+            <span>📦</span>
+            <a th:href="@{/order}">View Orders</a>
+        </div>
+        <div class="grid-item">
+            <span>👤</span>
+            <a th:href="@{/customer}">View Customers</a>
+        </div>
+        <div class="grid-item">
+            <span>📂</span>
+            <a th:href="@{/category}">View Categories</a>
+        </div>
+    </div>
+
+    <footer>
+        © 2025 Shopping App. All rights reserved.
+    </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Order List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #ffffff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #333333;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #6c757d;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        .back-btn::before {
+            content: "←";
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .order {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .order h3 {
+            margin-top: 0;
+            color: #333333;
+        }
+
+        .order a {
+            display: inline-block;
+            background: #333333;
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .order a:hover {
+            background: #555555;
+        }
+
+        .empty {
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header with Back Button -->
+    <div class="header">
+        <h1>List of Orders</h1>
+        <a href="javascript:history.back()" class="back-btn">Back</a>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(orders)}" class="empty">
+        No orders found.
+    </div>
+
+    <!-- Orders list -->
+    <div th:each="order : ${orders}" class="order">
+        <h3 th:text="'Order #' + ${order.id}"></h3>
+        <p><strong>Date:</strong>
+            <span th:text="${#temporals.format(order.date.toInstant(), 'yyyy-MM-dd')}"></span>
+        </p>
+        <p><strong>Customer:</strong>
+            <span th:text="${order.customer.name}"></span>
+        </p>
+
+        <a th:href="@{'/order/' + ${order.id}}">View Details</a>
+    </div>
+</div>
+</body>
+</html>

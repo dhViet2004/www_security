@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 32px 38px 28px 38px;
+            border-radius: 14px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333333;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-top: 17px;
+            font-weight: bold;
+            color: #333333;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 9px;
+            margin-top: 6px;
+            border: 1px solid #cdd;
+            border-radius: 7px;
+            font-size: 15px;
+            background: #fafbfc;
+            box-sizing: border-box;
+            transition: border 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border: 1.5px solid #333333;
+            outline: none;
+            background: #fff;
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.17);
+            margin-top: 10px;
+        }
+
+        input[type="file"] {
+            margin-top: 8px;
+            padding: 6px 0;
+        }
+
+        button {
+            width: 100%;
+            background-color: #333333;
+            color: white;
+            border: none;
+            padding: 13px;
+            margin-top: 26px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background-color: #555555;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 16px;
+            color: #333333;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #888;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Add New Product</h1>
+
+    <form th:action="@{/product/save}" th:object="${product}" method="post" enctype="multipart/form-data">
+        <label>Name:</label>
+        <input type="text" th:field="*{name}" required minlength="2" maxlength="60"/>
+
+        <label>Price (USD):</label>
+        <input type="number" step="0.01" th:field="*{price}" required min="0.01"/>
+
+        <label>Category:</label>
+        <select th:field="*{category.id}" required>
+            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+        </select>
+
+        <label>Image:</label>
+        <input type="file" name="fileImage" accept="image/*"/>
+        <div class="note">Optional: Upload product image (PNG, JPG, ...)</div>
+
+        <label>
+            <input type="checkbox" th:field="*{inStock}"/>
+            In Stock
+        </label>
+
+        <button type="submit">💾 Save Product</button>
+    </form>
+
+    <a th:href="@{/product}">← Back to Product List</a>
+</div>
+</body>
+</html>
